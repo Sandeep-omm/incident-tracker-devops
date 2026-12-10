@@ -22,17 +22,15 @@ pipeline {
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
+
+        stage('Build Docker image') {
+            steps {
+                sh '''
+                    docker version
+                    IMAGE_TAG=$(git rev-parse --short=12 HEAD)
+                    docker build -t "incident-tracker:$IMAGE_TAG" .
+                '''
+            }
+        }
     }
 }
-
-          stage('Build Docker image') {
-    steps {
-        sh '''
-            docker version
-            IMAGE_TAG=$(git rev-parse --short=12 HEAD)
-            docker build -t "incident-tracker:$IMAGE_TAG" .
-        '''
-    }
-}
-
-
