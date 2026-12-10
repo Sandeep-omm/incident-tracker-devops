@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'docker-lab' }
 
     triggers {
         pollSCM('H/2 * * * *')
@@ -24,3 +24,15 @@ pipeline {
         }
     }
 }
+
+          stage('Build Docker image') {
+    steps {
+        sh '''
+            docker version
+            IMAGE_TAG=$(git rev-parse --short=12 HEAD)
+            docker build -t "incident-tracker:$IMAGE_TAG" .
+        '''
+    }
+}
+
+
