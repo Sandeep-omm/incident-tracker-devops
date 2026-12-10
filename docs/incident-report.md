@@ -1,0 +1,5 @@
+# Kubernetes rollback drill
+
+- Change: Set the readiness probe to an incorrect HTTP path in staging.
+- Diagnosis: The rollout timed out, and the new pod's events showed a failed readiness probe.
+- Recovery: Rolled back to the previous Deployment revision and verified that both API endpoints returned HTTP 200.
