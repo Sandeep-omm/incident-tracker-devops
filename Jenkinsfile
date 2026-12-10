@@ -5,6 +5,10 @@ pipeline {
         pollSCM('H/2 * * * *')
     }
 
+    environment {
+        IMAGE_REPO = 'docker.io/sandy190503/incident-tracker'
+    }
+
     stages {
         stage('Build and test') {
             steps {
@@ -27,7 +31,7 @@ pipeline {
             steps {
                 sh '''
                     IMAGE_TAG=$(git rev-parse --short=12 HEAD)
-                    docker build -t "incident-tracker:$IMAGE_TAG" .
+                    docker build -t "$IMAGE_REPO:$IMAGE_TAG" .
                 '''
             }
         }
@@ -46,15 +50,23 @@ pipeline {
                         trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
 
                         IMAGE_TAG=$(git rev-parse --short=12 HEAD)
-                        REMOTE_IMAGE="docker.io/$DOCKERHUB_USER/incident-tracker:$IMAGE_TAG"
+                        IMAGE="$IMAGE_REPO:$IMAGE_TAG"
 
                         printf '%s' "$DOCKERHUB_TOKEN" |
                             docker login --username "$DOCKERHUB_USER" --password-stdin
-                        docker tag "incident-tracker:$IMAGE_TAG" "$REMOTE_IMAGE"
-                        docker push "$REMOTE_IMAGE"
-                        printf 'Published %s\\n' "$REMOTE_IMAGE"
+                        docker push "$IMAGE"
+                        echo "Published $IMAGE"
                     '''
                 }
+            }
+        }
+
+        stage('Deploy to staging') {
+            steps {
+                sh '''
+                    IMAGE_TAG=$(git rev-parse --short=12 HEAD)
+                    sh scripts/deploy-staging.sh "$IMAGE_REPO:$IMAGE_TAG"
+                '''
             }
         }
     }
